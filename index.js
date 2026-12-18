@@ -88,8 +88,19 @@ module.exports = function(app) {
       delta => {
         delta.updates.forEach(u => {
           // Standard variables
-          var path = u['values'][0]['path']
-          var value = u['values'][0]['value']
+					// Ignore updates that don't contain a usable value
+					if (!u || !Array.isArray(u.values) || u.values.length === 0 || !u.values[0]) {
+					  app.debug('Ignoring update with no values: %j', u);
+					  return; // skips this update and continues the forEach
+					}
+					
+					var path = u.values[0].path;
+					var value = u.values[0].value;
+					
+					if (typeof path !== 'string') {
+					  app.debug('Ignoring update with no path: %j', u.values[0]);
+					  return;
+					}
           
           // --- Robust Source Parsing ---
           var rawSource = u['source'] || delta.source;
